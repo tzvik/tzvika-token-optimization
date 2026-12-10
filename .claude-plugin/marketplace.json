@@ -1,0 +1,11 @@
+{
+  "name": "tzvika-token-optimization",
+  "owner": { "name": "Tzvika" },
+  "plugins": [
+    {
+      "name": "tzvika-token-optimization",
+      "source": "./",
+      "description": "Audit and slim down your Claude setup: where tokens go, what to turn off, cheaper models and scripts for repeat work, and a daily usage alarm."
+    }
+  ]
+}

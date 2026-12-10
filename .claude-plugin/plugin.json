@@ -1,0 +1,7 @@
+{
+  "name": "tzvika-token-optimization",
+  "description": "Audit and slim down your Claude setup: where tokens go, what to turn off, per-project environments, cheaper models and scripts for repeat work, and a daily usage alarm.",
+  "version": "1.0.0",
+  "author": { "name": "Tzvika" },
+  "license": "MIT"
+}

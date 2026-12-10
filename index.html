@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tzvika token optimization: פחות טוקנים, אותה איכות</title>
+<meta name="description" content="סקיל ופרומפטים ל-Claude שבודקים לאן הולכים הטוקנים שלך, מה אפשר לכבות, ואיך לעבוד מהר וזול יותר בלי לפגוע באיכות.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#faf8f5; --card:#fff; --ink:#1f1d1a; --muted:#6b655c; --line:#e7e1d8; --accent:#c8553d; --accent2:#2f6f62; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Heebo,system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; font-size:17px; }
+  main { max-width:860px; margin:0 auto; padding:24px 20px 80px; }
+  header.hero { padding:56px 0 28px; }
+  .tag { display:inline-block; background:#f3e3dd; color:var(--accent); font-weight:600; border-radius:99px; padding:4px 14px; font-size:14px; }
+  h1 { font-size:42px; line-height:1.15; margin:14px 0 10px; font-weight:800; }
+  h1 span { color:var(--accent); direction:ltr; unicode-bidi:isolate; }
+  .lead { font-size:20px; color:var(--muted); margin:0; }
+  h2 { font-size:27px; margin:52px 0 12px; }
+  h3 { font-size:20px; margin:22px 0 6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin:14px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .grid .card { margin:0; }
+  .num { display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; align-items:center; justify-content:center; font-weight:800; margin-left:8px; }
+  .pick { border-right:5px solid var(--accent2); }
+  code, pre { font-family:ui-monospace,Consolas,monospace; direction:ltr; text-align:left; }
+  code { background:#f1ede6; padding:1px 6px; border-radius:6px; font-size:15px; unicode-bidi:isolate; }
+  .copy-wrap { position:relative; margin:10px 0; }
+  pre { background:#1f1d1a; color:#f5f1ea; padding:16px 18px; border-radius:12px; overflow-x:auto; font-size:14px; white-space:pre-wrap; margin:0; }
+  button.copy { position:absolute; top:10px; right:10px; background:var(--accent); color:#fff; border:0; border-radius:8px; padding:6px 14px; font:600 14px Heebo,sans-serif; cursor:pointer; }
+  button.copy.done { background:var(--accent2); }
+  details { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 20px; margin:12px 0; }
+  summary { cursor:pointer; font-weight:600; font-size:18px; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:12px 22px; border-radius:12px; margin:6px 0 6px 8px; }
+  .btn.alt { background:var(--accent2); }
+  .note { color:var(--muted); font-size:15px; }
+  ul { padding-right:22px; } li { margin:4px 0; }
+  footer { margin-top:60px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); padding-top:18px; }
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <span class="tag">חינם · קוד פתוח · לא נוגע בכלום בלי אישור</span>
+  <h1><span>Tzvika token optimization</span><br>פחות טוקנים, אותה איכות</h1>
+  <p class="lead">סקיל ל-Claude שבודק לאן הולכים הטוקנים שלך, מה אפשר לכבות, ואיך להעביר עבודה שחוזרת על עצמה לסקריפט או למודל זול יותר. בלי לפגוע באיכות התוצאות.</p>
+  <p><a class="btn" href="#install">איך מתקינים</a><a class="btn alt" href="#cowork">אני עובד ב-Cowork</a><a class="btn alt" href="#prompts">רק פרומפטים, בלי התקנה</a></p>
+</header>
+
+<h2>למה זה חשוב</h2>
+<p>כל שיחה עם Claude טוענת עוד לפני שכתבת מילה את כל הכלים, הקונקטורים, הסקילים וקבצי ההנחיות שמחוברים אצלך. אצלי זה היה <b>כ-75 אלף טוקנים לשיחה</b>, גם לשיחה של שאלה אחת, ומשימות אוטומטיות רצו על המודל הכי יקר בלי צורך. אחרי האופטימיזציה רוב הבדיקות החוזרות עולות אפס טוקנים, ו-Claude נכנס לתמונה רק כשיש באמת מה לעשות.</p>
+
+<h2>מה הסקיל עושה, ב-4 שלבים</h2>
+<div class="grid">
+  <div class="card"><h3><span class="num">1</span>בדיקת מצב</h3>כמה טוקנים הלכו בכל יום, בכל פרויקט ובכל מודל, ומה היו השיחות הכבדות ולמה. בנוסף: מה מחובר ולא בשימוש.</div>
+  <div class="card"><h3><span class="num">2</span>סביבות עבודה</h3>כל פרויקט טוען רק את מה שהוא צריך. בנוסף: איתור קבצי הנחיות ויומנים שמנפחים כל שיחה.</div>
+  <div class="card"><h3><span class="num">3</span>תהליכים</h3>מה עובר לסקריפט שלא עולה טוקנים, מה עובר למודל זול יותר, ואיזה כלי יעשה את העבודה מהר יותר.</div>
+  <div class="card"><h3><span class="num">4</span>שומר על זה</h3>התראה יומית כשהצריכה חורגת, כללים קבועים לבחירת מודל, ובדיקה חודשית.</div>
+</div>
+<p class="note">הסקיל רק קורא קבצים מקומיים. לפני כל שינוי הוא מציג מה הוא מתכוון לעשות ומחכה לאישור שלך. הוא לא פותח קבצי סיסמאות או מפתחות ולא שולח שום מידע החוצה.</p>
+
+<h2 id="install">התקנה ב-Claude Code (טרמינל, אפליקציית הדסקטופ בלשונית Code, או VS Code)</h2>
+
+<div class="card pick">
+  <h3>הדרך הכי קלה: לבקש מ-Claude להתקין 👇</h3>
+  <p>פותחים שיחה חדשה ב-Claude Code, מדביקים את המשפט הזה ושולחים. זה הכל.</p>
+  <div class="copy-wrap"><pre>Install the skill from https://github.com/tzvik/tzvika-token-optimization : clone the repo to a temp folder and copy its folder skills/tzvika-token-optimization into my personal skills folder (~/.claude/skills/ , on Windows %USERPROFILE%\.claude\skills\). Then tell me in simple words how to run it.</pre><button class="copy">העתק</button></div>
+  <p class="note">אם Claude שואל אם מותר לו להריץ פקודה, אפשר לאשר: הוא רק מוריד את התיקייה ומעתיק אותה.</p>
+</div>
+
+<details><summary>דרך 2: כתוסף (plugin), למי שמכיר את הטרמינל</summary>
+  <p>ב-Claude Code בטרמינל מקלידים את שתי השורות, אחת אחרי השנייה:</p>
+  <div class="copy-wrap"><pre>/plugin marketplace add tzvik/tzvika-token-optimization
+/plugin install tzvika-token-optimization@tzvika-token-optimization</pre><button class="copy">העתק</button></div>
+  <p class="note">היתרון: עדכונים מגיעים מעצמם.</p>
+</details>
+
+<details><summary>דרך 3: ידנית, בלי פקודות</summary>
+  <ol>
+    <li>מורידים את <a href="https://github.com/tzvik/tzvika-token-optimization/raw/main/tzvika-token-optimization-skill.zip">קובץ ה-ZIP של הסקיל</a> ופותחים אותו.</li>
+    <li>מעתיקים את התיקייה <code>tzvika-token-optimization</code> לתיקיית הסקילים:<br>
+      Windows: <code>%USERPROFILE%\.claude\skills\</code> (מדביקים את זה בשורת הכתובת של סייר הקבצים)<br>
+      Mac: <code>~/.claude/skills/</code> (ב-Finder: Go → Go to Folder)</li>
+    <li>אם התיקייה <code>skills</code> לא קיימת, יוצרים אותה.</li>
+  </ol>
+</details>
+
+<h3>ואיך מריצים?</h3>
+<p>פותחים את Claude Code בתיקייה של הפרויקט הראשי שלך, ומקלידים:</p>
+<div class="copy-wrap"><pre>/tzvika-token-optimization</pre><button class="copy">העתק</button></div>
+<p class="note">אפשר גם פשוט לכתוב "תריץ את tzvika token optimization". כדי לקבל תשובות בעברית מוסיפים "ענה בעברית". מומלץ להריץ על Sonnet: הסקיל לא צריך את המודל הכי יקר.</p>
+
+<h2 id="cowork">עובדים ב-Cowork? (או בצ'אט של אפליקציית Claude)</h2>
+<div class="card">
+  <p><b>מה זה Cowork, בקצרה:</b> המצב באפליקציית Claude שבו Claude עובד בשבילך על קבצים ומשימות בתיקייה שבחרת, בלי טרמינל ובלי קוד.</p>
+  <h3>מה הסקיל יעשה לך שם</h3>
+  <ul>
+    <li>יעבור איתך על הקונקטורים והסקילים שמחוברים אצלך, ויגיד מה כדאי לכבות. כל קונקטור מחובר מוסיף משקל לכל משימה, גם אם לא השתמשת בו.</li>
+    <li>יבדוק אם יש בתיקיית העבודה קבצי הנחיות ארוכים, קבצים כבדים שנטענים כל פעם, או דברים שאתה מעלה מחדש שוב ושוב.</li>
+    <li>ייתן לך רשימת בדיקה: אילו משימות שחוזרות על עצמן כדאי להפוך לסקיל או למשימה מתוזמנת, מתי לעבור למודל זול יותר, ואיך לבקש דברים בצורה שעולה פחות.</li>
+  </ul>
+  <p class="note">מה הוא לא יכול לעשות ב-Cowork: לספור טוקנים מתוך היסטוריית השיחות ולהגדיר התראה יומית אוטומטית. את זה רק Claude Code עושה, כי שם יש גישה לקבצים המקומיים של Claude. הסקיל יגיד לך את זה וייתן את הגרסה המלאה למקרה שתעבור.</p>
+  <h3>התקנה ב-Cowork, שלב אחר שלב</h3>
+  <ol>
+    <li>מורידים את <a href="https://github.com/tzvik/tzvika-token-optimization/raw/main/tzvika-token-optimization-skill.zip">קובץ ה-ZIP של הסקיל</a>. לא פותחים אותו.</li>
+    <li>באפליקציית Claude נכנסים ל-<b>Settings</b> (הגדרות), ושם ל-<b>Capabilities</b> או <b>Skills</b>. השמות יכולים להשתנות קצת בין גרסאות.</li>
+    <li>לוחצים על <b>Upload skill</b> (העלאת סקיל) ובוחרים את קובץ ה-ZIP.</li>
+    <li>מוודאים שהסקיל מופעל, פותחים משימה חדשה וכותבים: <code>Run tzvika token optimization</code></li>
+  </ol>
+</div>
+
+<h2 id="prompts">רק פרומפטים, בלי להתקין כלום</h2>
+<p>אותם ארבעה שלבים כפרומפטים להדבקה. כל אחד בשיחה חדשה, לפי הסדר. הסקיל עושה את אותו הדבר עם כלי מדידה מוכן ובדוק, אז הוא מדויק וחסכוני יותר.</p>
+<details><summary>פרומפט 1: בדיקת מצב (מה צורך, מה לכבות, איפה זולג)</summary><div class="copy-wrap"><pre>Run a token-usage audit of my Claude Code setup, like a &quot;doctor&quot; check. READ-ONLY: change nothing,
+never open .env files or anything holding keys or passwords.
+
+1. Fixed cost per session: measure what every new session loads before I type anything
+   (use /context or a usage tool if you have one; otherwise estimate from file sizes).
+   Break it down: system tools, MCP/connector tools, skills list, plugins, hooks that inject text
+   (SessionStart etc.), CLAUDE.md files (global + project + every @import), memory files.
+2. Real usage: sum token usage per day and per session for the last 30 days from the local transcripts
+   (~/.claude/projects/*/*.jsonl, including subagent files; dedupe by requestId; count input +
+   cache_creation + output). Do it with ONE script that prints totals; never read transcripts into
+   context. Also show the share per model (Opus / Sonnet / Haiku).
+3. Top 5 heaviest sessions: from the same script, what they used (most-called tools, number of
+   screenshots, repeated reads of the same file, retries, subagents, model).
+4. Scheduled tasks / loops / recurring jobs: how often each runs, which model, and roughly what it costs.
+5. What I don&#x27;t use: connectors, MCP servers, plugins and skills with zero (or almost zero) calls in the
+   last 30 days, and the tokens each costs per session.
+
+Output one table: item | tokens per session or per month | used in last 30 days? | recommendation
+(keep / turn off / turn off here only / move to script / cheaper model). Sort by savings, biggest first.
+End with the top 3 actions and how much each saves. Then ask which ones to apply.</pre><button class="copy">העתק</button></div></details>
+<details><summary>פרומפט 2: סביבות עבודה נפרדות ודליפות קונטקסט</summary><div class="copy-wrap"><pre>Goal: each project or folder loads only the tools and context it actually needs.
+Read-only until I approve; back up every settings file before you edit it.
+
+1. List my projects / main working folders and, from the transcripts of the last 30 days, which
+   connectors, MCP servers, skills and plugins each one actually used.
+2. Propose a setup per project: what stays global (~/.claude/settings.json), what moves to a project
+   .claude/settings.json or .mcp.json, and what gets turned off per project (enabled/disabled MCP
+   servers, enabledPlugins, skill overrides). If my app supports saved environments or presets, use those.
+   Tell me which changes I have to make myself in the app&#x27;s UI (e.g. account-level connectors).
+3. Find context leaks that make results worse or more expensive:
+   - CLAUDE.md / AGENTS.md / memory index files that are long, duplicated, or full of status diaries
+     instead of rules (a memory index should be one short line per file).
+   - @imports that pull in big files.
+   - Logs or journals that agents are told to read and that only grow (suggest archiving + &quot;read the tail&quot;).
+   - Project folders that point at too many other folders, or instructions that contradict each other.
+   - Hooks that inject long text into every session.
+4. Give me a plan: change | where | saves | risk. Group it as &quot;safe now&quot; and &quot;needs my decision&quot;.
+Apply only what I approve, then show me the before/after size of the per-session fixed cost.</pre><button class="copy">העתק</button></div></details>
+<details><summary>פרומפט 3: לייעל את התהליכים מהחודש האחרון</summary><div class="copy-wrap"><pre>Look at what I actually did with you in the last 30 days (activity logs, transcripts via a summary
+script, scheduled tasks) and find the repeat work. Read-only until I approve.
+
+For every recurring task or process, decide the cheapest way to do it WITHOUT losing quality:
+1. Script, no model: anything mechanical (checks, reports, data pulls, &quot;is X up&quot;, format/copy jobs).
+   Run it from the OS scheduler (Windows Task Scheduler / cron / launchd). The script calls Claude only
+   when it finds something that needs judgment (&quot;trigger, don&#x27;t poll&quot;).
+2. Better timing: heavy batch jobs at night or when I&#x27;m not working, so they don&#x27;t compete with my
+   interactive usage limits; polling every N hours -&gt; event trigger, or less often if the data rarely changes.
+3. Cheaper model: Haiku for read-and-report, Sonnet for anything with a written procedure (skill,
+   checklist, template), Opus only for design, new flows and real decisions. Opus plans and hands
+   execution to Sonnet subagents.
+4. Better tools: check what I have installed and suggest where a tool beats the current way, for example:
+   - a scraping tool (e.g. Firecrawl) instead of a browser + screenshots, for public pages;
+   - a scripted browser with a saved, signed-in profile (e.g. Playwright over CDP) instead of
+     screenshot-driven clicking, for flows I repeat; save each working flow so it can be replayed;
+   - an official CLI (gh, gcloud, a Google Workspace CLI, a database CLI) instead of a browser or a big MCP;
+   - reading pages as text instead of screenshots or accessibility trees.
+   Only suggest tools I have or can install safely; say what each one costs.
+5. Skills: which repeat processes deserve a skill (a written step list) so the next run is short and
+   can go to Sonnet.
+
+Output a table: process | how often | today (model, tokens, time) | proposal | expected saving | quality
+risk. Then ask which to build. Build the approved ones one by one, test each once, and show me the result.</pre><button class="copy">העתק</button></div></details>
+<details><summary>פרומפט 4: לשמור על זה לאורך זמן</summary><div class="copy-wrap"><pre>Make the optimizations stick. Propose first, build after I approve.
+
+1. Model routing: write a short rule file (in my memory / CLAUDE.md, wherever my setup reads it at the
+   start of every session) that says which tier does what: script &gt; Haiku &gt; Sonnet &gt; Opus, when to
+   escalate (same step failed twice, no written procedure, a real decision), and &quot;Opus plans, Sonnet
+   executes&quot;. Add a one-line pointer in the file that every session reads.
+2. Usage alarm: a small daily script (OS scheduler, zero tokens) that sums yesterday&#x27;s usage from the
+   local transcripts and, only when it is over budget (total per day, any single session, or too much
+   Opus), notifies me and starts ONE cheap-model run that finds the cause and writes a one-page fix list.
+   Suggest budgets from my last 30 days (flag the heaviest days that it would have caught).
+3. Housekeeping: keep growing logs small automatically (archive old entries) and keep the memory index
+   one line per file.
+4. A monthly re-run of prompt 1 (scheduled, cheap model), compared with last month.
+Test everything once and tell me where the reports and logs are.</pre><button class="copy">העתק</button></div></details>
+
+
+<footer>
+  נבנה על ידי צביקה, אחרי שהטוקנים שלו נגמרו באמצע השבוע 🙂 · <a href="https://github.com/tzvik/tzvika-token-optimization">הקוד ב-GitHub</a> · רישיון MIT. שימוש על אחריותך: הסקיל משנה הגדרות רק אחרי שאישרת.
+</footer>
+</main>
+<script>
+document.querySelectorAll('button.copy').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(b.previousElementSibling.innerText).then(() => {
+    b.textContent = 'הועתק ✓'; b.classList.add('done');
+    setTimeout(() => { b.textContent = 'העתק'; b.classList.remove('done'); }, 1800);
+  });
+}));
+</script>
+</body>
+</html>
