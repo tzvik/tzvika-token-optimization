@@ -22,8 +22,8 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin:14px 0; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
   .grid .card { margin:0; }
-  .num { display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; align-items:center; justify-content:center; font-weight:800; margin-left:8px; }
-  .pick { border-right:5px solid var(--accent2); }
+  .num { display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; align-items:center; justify-content:center; font-weight:800; margin-inline-end:8px; }
+  .pick { border-inline-start:5px solid var(--accent2); }
   code, pre { font-family:ui-monospace,Consolas,monospace; direction:ltr; text-align:left; }
   code { background:#f1ede6; padding:1px 6px; border-radius:6px; font-size:15px; unicode-bidi:isolate; }
   .copy-wrap { position:relative; margin:10px 0; }
@@ -32,15 +32,20 @@
   button.copy.done { background:var(--accent2); }
   details { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 20px; margin:12px 0; }
   summary { cursor:pointer; font-weight:600; font-size:18px; }
-  .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:12px 22px; border-radius:12px; margin:6px 0 6px 8px; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:12px 22px; border-radius:12px; margin:6px 0; margin-inline-end:8px; }
   .btn.alt { background:var(--accent2); }
   .note { color:var(--muted); font-size:15px; }
-  ul { padding-right:22px; } li { margin:4px 0; }
+  ul, ol { padding-inline-start:22px; } li { margin:4px 0; }
   footer { margin-top:60px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); padding-top:18px; }
+  nav.lang { position:fixed; top:14px; left:14px; z-index:9; background:var(--card); border:1px solid var(--line); border-radius:99px; padding:4px; box-shadow:0 2px 10px #0001; direction:ltr; }
+  nav.lang button { border:0; background:none; font:600 14px Heebo,sans-serif; padding:6px 14px; border-radius:99px; cursor:pointer; color:var(--muted); }
+  nav.lang button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+  main[hidden] { display:none; }
 </style>
 </head>
 <body>
-<main>
+<nav class="lang" aria-label="Language"><button data-set="he" aria-pressed="true">עברית</button><button data-set="en" aria-pressed="false">English</button></nav>
+<main lang="he" dir="rtl" data-lang="he">
 <header class="hero">
   <span class="tag">חינם · קוד פתוח · לא נוגע בכלום בלי אישור</span>
   <h1><span>Tzvika token optimization</span><br>פחות טוקנים, אותה איכות</h1>
@@ -199,11 +204,187 @@ Test everything once and tell me where the reports and logs are.</pre><button cl
   נבנה על ידי צביקה, אחרי שהטוקנים שלו נגמרו באמצע השבוע 🙂 · <a href="https://github.com/tzvik/tzvika-token-optimization">הקוד ב-GitHub</a> · רישיון MIT. שימוש על אחריותך: הסקיל משנה הגדרות רק אחרי שאישרת.
 </footer>
 </main>
+<main lang="en" dir="ltr" data-lang="en" hidden>
+<header class="hero">
+  <span class="tag">Free · open source · changes nothing without your OK</span>
+  <h1><span>Tzvika token optimization</span><br>Fewer tokens, same quality</h1>
+  <p class="lead">A Claude skill that checks where your tokens go, what you can turn off, and how to move repeat work to a script or a cheaper model, without hurting the quality of the results.</p>
+  <div class="card pick" style="margin-top:22px">
+    <h3 style="margin-top:0">⚡ Fastest: copy, paste into Claude Code, done</h3>
+    <div class="copy-wrap"><pre>Install the Tzvika token optimization skill from https://github.com/tzvik/tzvika-token-optimization into my ~/.claude/skills folder (on Windows %USERPROFILE%\.claude\skills), then run it and explain everything to me in simple words.</pre><button class="copy">Copy</button></div>
+    <p class="note" style="margin-bottom:0">Claude installs the skill, runs it, and explains everything. It asks for your OK before any change. Using Cowork? <a href="#en-cowork">Instructions here</a> (three steps).</p>
+  </div>
+  <p><a class="btn" href="#en-install">How to install</a><a class="btn alt" href="#en-cowork">I use Cowork</a><a class="btn alt" href="#en-prompts">Just prompts, no install</a></p>
+</header>
+
+<h2>Why it matters</h2>
+<p>Before you type a single word, every Claude session loads all the tools, connectors, skills and instruction files you have connected. For me that was <b>about 75,000 tokens per session</b>, even for a one-question chat, and scheduled jobs ran on the most expensive model for no reason. After the optimization, most recurring checks cost zero tokens, and Claude only steps in when there is real work to do.</p>
+
+<h2>What the skill does, in 4 stages</h2>
+<div class="grid">
+  <div class="card"><h3><span class="num">1</span>Audit</h3>Tokens per day, per project and per model, and which sessions were the heaviest and why. Plus: what is connected but never used.</div>
+  <div class="card"><h3><span class="num">2</span>Environments</h3>Each project loads only what it needs. Plus: finds instruction files and logs that bloat every session.</div>
+  <div class="card"><h3><span class="num">3</span>Processes</h3>What moves to a script that costs no tokens, what moves to a cheaper model, and which tool would do the job faster.</div>
+  <div class="card"><h3><span class="num">4</span>Keep it lean</h3>A daily alert when usage spikes, standing rules for picking the model, and a monthly re-check.</div>
+</div>
+<p class="note">The skill only reads local files. Before any change it shows what it plans to do and waits for your OK. It never opens password or key files and sends nothing out.</p>
+
+<h2 id="en-install">Install in Claude Code (terminal, the desktop app's Code tab, or VS Code)</h2>
+
+<div class="card pick">
+  <h3>Easiest: ask Claude to install it 👇</h3>
+  <p>Open a new Claude Code session, paste this sentence and send it. Claude installs the skill and runs it.</p>
+  <div class="copy-wrap"><pre>Install the Tzvika token optimization skill from https://github.com/tzvik/tzvika-token-optimization into my ~/.claude/skills folder (on Windows %USERPROFILE%\.claude\skills), then run it and explain everything to me in simple words.</pre><button class="copy">Copy</button></div>
+  <p class="note">If Claude asks whether it may run a command, you can say yes: it only downloads the folder, copies it, and runs a read-only check.</p>
+</div>
+
+<details><summary>Option 2: as a plugin, if you know your way around the terminal</summary>
+  <p>In Claude Code in the terminal, type these two lines one after the other:</p>
+  <div class="copy-wrap"><pre>/plugin marketplace add tzvik/tzvika-token-optimization
+/plugin install tzvika-token-optimization@tzvika-token-optimization</pre><button class="copy">Copy</button></div>
+  <p class="note">The upside: updates arrive on their own.</p>
+</details>
+
+<details><summary>Option 3: by hand, no commands</summary>
+  <ol>
+    <li>Download the <a href="https://github.com/tzvik/tzvika-token-optimization/raw/main/tzvika-token-optimization-skill.zip">skill ZIP file</a> and unzip it.</li>
+    <li>Copy the <code>tzvika-token-optimization</code> folder into your skills folder:<br>
+      Windows: <code>%USERPROFILE%\.claude\skills\</code> (paste it into File Explorer's address bar)<br>
+      Mac: <code>~/.claude/skills/</code> (in Finder: Go → Go to Folder)</li>
+    <li>If the <code>skills</code> folder doesn't exist, create it.</li>
+  </ol>
+</details>
+
+<h3>How do I run it?</h3>
+<p>Open Claude Code in your main project folder and type:</p>
+<div class="copy-wrap"><pre>/tzvika-token-optimization</pre><button class="copy">Copy</button></div>
+<p class="note">You can also just write "run tzvika token optimization". Running it on Sonnet is recommended: the skill doesn't need the most expensive model.</p>
+
+<h2 id="en-cowork">Using Cowork? (or the Claude app chat)</h2>
+<div class="card">
+  <p><b>What Cowork is, in short:</b> the mode in the Claude app where Claude works for you on files and tasks in a folder you choose, with no terminal and no code.</p>
+  <h3>What the skill does for you there</h3>
+  <ul>
+    <li>Goes over the connectors and skills you have turned on and tells you what to turn off. Every connected connector adds weight to every task, even if you never use it.</li>
+    <li>Checks your working folder for long instruction files, heavy files that load every time, or things you re-upload again and again.</li>
+    <li>Gives you a checklist: which repeat tasks should become a skill or a scheduled task, when to switch to a cheaper model, and how to ask for things in a way that costs less.</li>
+  </ul>
+  <p class="note">What it can't do in Cowork: count tokens from your session history or set up an automatic daily alert. Only Claude Code can do that, because only there does it have access to Claude's local files. The skill tells you this and gives you the full version in case you switch.</p>
+  <h3>Installing in Cowork, step by step</h3>
+  <ol>
+    <li>Download the <a href="https://github.com/tzvik/tzvika-token-optimization/raw/main/tzvika-token-optimization-skill.zip">skill ZIP file</a>. Don't unzip it.</li>
+    <li>In the Claude app, open <b>Settings</b>, then <b>Capabilities</b> or <b>Skills</b>. The names can differ slightly between versions.</li>
+    <li>Click <b>Upload skill</b> and pick the ZIP file.</li>
+    <li>Make sure the skill is turned on, start a new task, and write: <code>Run tzvika token optimization</code></li>
+  </ol>
+</div>
+
+<h2 id="en-prompts">Just prompts, no install</h2>
+<p>The same four stages as paste-ready prompts. Each one in a new session, in order. The skill does the same thing with a ready, tested measuring tool, so it is more accurate and uses fewer tokens.</p>
+<details><summary>Prompt 1: Audit (what costs what, what to turn off, where tokens leak)</summary><div class="copy-wrap"><pre>Run a token-usage audit of my Claude Code setup, like a &quot;doctor&quot; check. READ-ONLY: change nothing,
+never open .env files or anything holding keys or passwords.
+
+1. Fixed cost per session: measure what every new session loads before I type anything
+   (use /context or a usage tool if you have one; otherwise estimate from file sizes).
+   Break it down: system tools, MCP/connector tools, skills list, plugins, hooks that inject text
+   (SessionStart etc.), CLAUDE.md files (global + project + every @import), memory files.
+2. Real usage: sum token usage per day and per session for the last 30 days from the local transcripts
+   (~/.claude/projects/*/*.jsonl, including subagent files; dedupe by requestId; count input +
+   cache_creation + output). Do it with ONE script that prints totals; never read transcripts into
+   context. Also show the share per model (Opus / Sonnet / Haiku).
+3. Top 5 heaviest sessions: from the same script, what they used (most-called tools, number of
+   screenshots, repeated reads of the same file, retries, subagents, model).
+4. Scheduled tasks / loops / recurring jobs: how often each runs, which model, and roughly what it costs.
+5. What I don&#x27;t use: connectors, MCP servers, plugins and skills with zero (or almost zero) calls in the
+   last 30 days, and the tokens each costs per session.
+
+Output one table: item | tokens per session or per month | used in last 30 days? | recommendation
+(keep / turn off / turn off here only / move to script / cheaper model). Sort by savings, biggest first.
+End with the top 3 actions and how much each saves. Then ask which ones to apply.</pre><button class="copy">Copy</button></div></details>
+<details><summary>Prompt 2: Separate environments and context leaks</summary><div class="copy-wrap"><pre>Goal: each project or folder loads only the tools and context it actually needs.
+Read-only until I approve; back up every settings file before you edit it.
+
+1. List my projects / main working folders and, from the transcripts of the last 30 days, which
+   connectors, MCP servers, skills and plugins each one actually used.
+2. Propose a setup per project: what stays global (~/.claude/settings.json), what moves to a project
+   .claude/settings.json or .mcp.json, and what gets turned off per project (enabled/disabled MCP
+   servers, enabledPlugins, skill overrides). If my app supports saved environments or presets, use those.
+   Tell me which changes I have to make myself in the app&#x27;s UI (e.g. account-level connectors).
+3. Find context leaks that make results worse or more expensive:
+   - CLAUDE.md / AGENTS.md / memory index files that are long, duplicated, or full of status diaries
+     instead of rules (a memory index should be one short line per file).
+   - @imports that pull in big files.
+   - Logs or journals that agents are told to read and that only grow (suggest archiving + &quot;read the tail&quot;).
+   - Project folders that point at too many other folders, or instructions that contradict each other.
+   - Hooks that inject long text into every session.
+4. Give me a plan: change | where | saves | risk. Group it as &quot;safe now&quot; and &quot;needs my decision&quot;.
+Apply only what I approve, then show me the before/after size of the per-session fixed cost.</pre><button class="copy">Copy</button></div></details>
+<details><summary>Prompt 3: Optimize last month's processes</summary><div class="copy-wrap"><pre>Look at what I actually did with you in the last 30 days (activity logs, transcripts via a summary
+script, scheduled tasks) and find the repeat work. Read-only until I approve.
+
+For every recurring task or process, decide the cheapest way to do it WITHOUT losing quality:
+1. Script, no model: anything mechanical (checks, reports, data pulls, &quot;is X up&quot;, format/copy jobs).
+   Run it from the OS scheduler (Windows Task Scheduler / cron / launchd). The script calls Claude only
+   when it finds something that needs judgment (&quot;trigger, don&#x27;t poll&quot;).
+2. Better timing: heavy batch jobs at night or when I&#x27;m not working, so they don&#x27;t compete with my
+   interactive usage limits; polling every N hours -&gt; event trigger, or less often if the data rarely changes.
+3. Cheaper model: Haiku for read-and-report, Sonnet for anything with a written procedure (skill,
+   checklist, template), Opus only for design, new flows and real decisions. Opus plans and hands
+   execution to Sonnet subagents.
+4. Better tools: check what I have installed and suggest where a tool beats the current way, for example:
+   - a scraping tool (e.g. Firecrawl) instead of a browser + screenshots, for public pages;
+   - a scripted browser with a saved, signed-in profile (e.g. Playwright over CDP) instead of
+     screenshot-driven clicking, for flows I repeat; save each working flow so it can be replayed;
+   - an official CLI (gh, gcloud, a Google Workspace CLI, a database CLI) instead of a browser or a big MCP;
+   - reading pages as text instead of screenshots or accessibility trees.
+   Only suggest tools I have or can install safely; say what each one costs.
+5. Skills: which repeat processes deserve a skill (a written step list) so the next run is short and
+   can go to Sonnet.
+
+Output a table: process | how often | today (model, tokens, time) | proposal | expected saving | quality
+risk. Then ask which to build. Build the approved ones one by one, test each once, and show me the result.</pre><button class="copy">Copy</button></div></details>
+<details><summary>Prompt 4: Keep it that way</summary><div class="copy-wrap"><pre>Make the optimizations stick. Propose first, build after I approve.
+
+1. Model routing: write a short rule file (in my memory / CLAUDE.md, wherever my setup reads it at the
+   start of every session) that says which tier does what: script &gt; Haiku &gt; Sonnet &gt; Opus, when to
+   escalate (same step failed twice, no written procedure, a real decision), and &quot;Opus plans, Sonnet
+   executes&quot;. Add a one-line pointer in the file that every session reads.
+2. Usage alarm: a small daily script (OS scheduler, zero tokens) that sums yesterday&#x27;s usage from the
+   local transcripts and, only when it is over budget (total per day, any single session, or too much
+   Opus), notifies me and starts ONE cheap-model run that finds the cause and writes a one-page fix list.
+   Suggest budgets from my last 30 days (flag the heaviest days that it would have caught).
+3. Housekeeping: keep growing logs small automatically (archive old entries) and keep the memory index
+   one line per file.
+4. A monthly re-run of prompt 1 (scheduled, cheap model), compared with last month.
+Test everything once and tell me where the reports and logs are.</pre><button class="copy">Copy</button></div></details>
+
+
+<footer>
+  Built by Tzvika, after running out of tokens in the middle of the week 🙂 · <a href="https://github.com/tzvik/tzvika-token-optimization">Code on GitHub</a> · MIT license. Use at your own risk: the skill changes settings only after you approve.
+</footer>
+</main>
+
 <script>
+const TITLES = { he: document.title, en: 'Tzvika token optimization: fewer tokens, same quality' };
+const LABEL = { he: ['העתק', 'הועתק ✓'], en: ['Copy', 'Copied ✓'] };
+function setLang(l) {
+  document.querySelectorAll('main[data-lang]').forEach(m => m.hidden = m.dataset.lang !== l);
+  document.querySelectorAll('nav.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === l));
+  document.documentElement.lang = l; document.documentElement.dir = l === 'he' ? 'rtl' : 'ltr';
+  document.title = TITLES[l];
+  try { localStorage.setItem('lang', l); } catch (e) {}
+}
+document.querySelectorAll('nav.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
+let saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
+const q = new URLSearchParams(location.search).get('lang');
+const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+setLang(q === 'en' || q === 'he' ? q : target ? target.closest('main').dataset.lang : saved === 'en' ? 'en' : 'he');
+if (target) target.scrollIntoView();
 document.querySelectorAll('button.copy').forEach(b => b.addEventListener('click', () => {
+  const l = b.closest('main').dataset.lang;
   navigator.clipboard.writeText(b.previousElementSibling.innerText).then(() => {
-    b.textContent = 'הועתק ✓'; b.classList.add('done');
-    setTimeout(() => { b.textContent = 'העתק'; b.classList.remove('done'); }, 1800);
+    b.textContent = LABEL[l][1]; b.classList.add('done');
+    setTimeout(() => { b.textContent = LABEL[l][0]; b.classList.remove('done'); }, 1800);
   });
 }));
 </script>
