@@ -38,3 +38,6 @@ Upload [`tzvika-token-optimization-skill.zip`](tzvika-token-optimization-skill.z
 `usage`, `setup`, `alarm`, `selftest`.
 
 MIT license.
+
+---
+☕ Like it? [buymeacoffee.com/tzvik](https://buymeacoffee.com/tzvik)
