@@ -13,7 +13,10 @@ A Claude skill that finds where your tokens go and slims your setup down without
 It only reads local files, and asks before changing anything. It never opens `.env` files or keys.
 
 ## Install (Claude Code)
-The easiest way is to ask Claude: *"Install the skill from https://github.com/tzvik/tzvika-token-optimization into my ~/.claude/skills folder."*
+The easiest way is to paste this into Claude Code:
+```
+Install the Tzvika token optimization skill from https://github.com/tzvik/tzvika-token-optimization into my ~/.claude/skills folder (on Windows %USERPROFILE%\.claude\skills), then run it and explain everything to me in simple words.
+```
 
 Or as a plugin:
 ```
